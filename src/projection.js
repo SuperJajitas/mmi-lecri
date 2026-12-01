@@ -2,6 +2,7 @@ import { channel } from "./communication.js";
 
 const status = document.querySelector("#status");
 const object = document.querySelector("#object");
+const hitbox = document.querySelector("#hitbox");
 
 channel.onmessage = (event) => {
     const data = event.data;
@@ -17,8 +18,8 @@ channel.onmessage = (event) => {
     }
 
     if (data.type === "TRANSFORM") {
-        object.style.left = `${data.x}px`;
-        object.style.top = `${data.y}px`;
+        hitbox.style.left = `${data.x}px`;
+        hitbox.style.top = `${data.y}px`;
         object.style.transform = `scale(${data.scale})`;
     }
 };

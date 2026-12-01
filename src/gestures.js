@@ -31,20 +31,20 @@ function updateObject() {
     hitbox.style.left = `${x}px`;
     hitbox.style.top = `${y}px`;
 
-    // Agrandissement de l'objet uniquement
+    // L'objet reste centré dans la zone interactive.
     object.style.transform = `scale(${scale})`;
 
     // Synchronisation avec la projection
     channel.postMessage({
         type: "TRANSFORM",
-        x: x + (hitbox.offsetWidth - object.offsetWidth) / 2,
-        y: y + (hitbox.offsetHeight - object.offsetHeight) / 2,
+        x,
+        y,
         scale: scale
     });
 }
 
 // Début du geste
-object.addEventListener("pointerdown", (event) => {
+hitbox.addEventListener("pointerdown", (event) => {
     if (pointers.size >= 2) return;
 
     pointers.set(event.pointerId, {
@@ -52,7 +52,7 @@ object.addEventListener("pointerdown", (event) => {
         y: event.clientY
     });
 
-    object.setPointerCapture(event.pointerId);
+    hitbox.setPointerCapture(event.pointerId);
 
     if (pointers.size === 2) {
         initialDistance = getDistance();
@@ -61,7 +61,7 @@ object.addEventListener("pointerdown", (event) => {
 });
 
 // Déplacement des doigts
-object.addEventListener("pointermove", (event) => {
+hitbox.addEventListener("pointermove", (event) => {
     if (!pointers.has(event.pointerId)) return;
 
     const previous = pointers.get(event.pointerId);
@@ -97,11 +97,11 @@ object.addEventListener("pointermove", (event) => {
 function endGesture(event) {
     pointers.delete(event.pointerId);
 
-    if (object.hasPointerCapture(event.pointerId)) {
-        object.releasePointerCapture(event.pointerId);
+    if (hitbox.hasPointerCapture(event.pointerId)) {
+        hitbox.releasePointerCapture(event.pointerId);
     }
 }
 
-object.addEventListener("pointerup", endGesture);
-object.addEventListener("pointercancel", endGesture);
-object.addEventListener("lostpointercapture", endGesture);
+hitbox.addEventListener("pointerup", endGesture);
+hitbox.addEventListener("pointercancel", endGesture);
+hitbox.addEventListener("lostpointercapture", endGesture);
