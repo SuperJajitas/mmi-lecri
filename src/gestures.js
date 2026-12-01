@@ -1,5 +1,6 @@
 import { channel } from "./communication.js";
 
+const hitbox = document.querySelector("#hitbox");
 const object = document.querySelector("#object");
 
 // Position et taille de l'objet
@@ -26,14 +27,18 @@ function getDistance() {
 
 // Mise à jour visuelle de l'objet
 function updateObject() {
-    object.style.left = `${x}px`;
-    object.style.top = `${y}px`;
+    // Déplacement de la zone interactive
+    hitbox.style.left = `${x}px`;
+    hitbox.style.top = `${y}px`;
+
+    // Agrandissement de l'objet uniquement
     object.style.transform = `scale(${scale})`;
 
+    // Synchronisation avec la projection
     channel.postMessage({
         type: "TRANSFORM",
-        x: x,
-        y: y,
+        x: x + (hitbox.offsetWidth - object.offsetWidth) / 2,
+        y: y + (hitbox.offsetHeight - object.offsetHeight) / 2,
         scale: scale
     });
 }

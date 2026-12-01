@@ -48,3 +48,30 @@ body.active {
 #object:active {
     cursor: grabbing;
 }
+
+#hitbox {
+    position: absolute;
+    top: 50px;
+    left: 50px;
+
+    width: 320px;
+    height: 320px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    touch-action: none;
+    cursor: grab;
+
+    /* Contour temporaire pour les tests */
+    outline: 2px dashed white;
+}
+
+#hitbox #object {
+    position: relative;
+    top: auto;
+    left: auto;
+
+    pointer-events: none;
+}
