@@ -102,6 +102,28 @@ function endGesture(event) {
     }
 }
 
+export function resetObject() {
+    // Libérer les pointeurs encore capturés
+    for (const pointerId of pointers.keys()) {
+        if (hitbox.hasPointerCapture(pointerId)) {
+            hitbox.releasePointerCapture(pointerId);
+        }
+    }
+
+    // Réinitialiser la position et la taille
+    x = 50;
+    y = 50;
+    scale = 1;
+
+    // Réinitialiser les variables du pincement
+    initialDistance = 0;
+    initialScale = 1;
+
+    pointers.clear();
+
+    updateObject();
+}
+
 hitbox.addEventListener("pointerup", endGesture);
 hitbox.addEventListener("pointercancel", endGesture);
 hitbox.addEventListener("lostpointercapture", endGesture);
