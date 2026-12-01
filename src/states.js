@@ -11,8 +11,8 @@ export const STATES = {
 // État initial
 let currentState = STATES.ATTRACT;
 
-// Délai d'inactivité : 3 secondes
-const INACTIVITY_DELAY = 3000;
+// Délai d'inactivité : 8 secondes
+const INACTIVITY_DELAY = 8000;
 
 let inactivityTimer = null;
 
