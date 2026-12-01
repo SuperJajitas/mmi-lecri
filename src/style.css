@@ -21,3 +21,30 @@ button {
 body.active {
     background-color: #c65d32;
 }
+
+#playground {
+    position: relative;
+    width: 80vw;
+    height: 350px;
+    background-color: #333;
+    border: 2px solid #555;
+    overflow: hidden;
+    touch-action: none;
+}
+
+#object {
+    position: absolute;
+    top: 50px;
+    left: 50px;
+    width: 100px;
+    height: 100px;
+    background-color: #c65d32;
+    border-radius: 10px;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+}
+
+#object:active {
+    cursor: grabbing;
+}

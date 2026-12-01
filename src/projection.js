@@ -1,17 +1,24 @@
 import { channel } from "./communication.js";
 
 const status = document.querySelector("#status");
+const object = document.querySelector("#object");
 
 channel.onmessage = (event) => {
-    console.log("Message reçu :", event.data);
+    const data = event.data;
 
-    if (event.data.type === "ACTIVATE") {
+    if (data.type === "ACTIVATE") {
         document.body.classList.add("active");
         status.textContent = "Le Cri se réveille !";
     }
 
-    if (event.data.type === "RESET") {
+    if (data.type === "RESET") {
         document.body.classList.remove("active");
         status.textContent = "En attente...";
+    }
+
+    if (data.type === "TRANSFORM") {
+        object.style.left = `${data.x}px`;
+        object.style.top = `${data.y}px`;
+        object.style.transform = `scale(${data.scale})`;
     }
 };
