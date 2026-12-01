@@ -1,0 +1,23 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #222;
+    color: white;
+    font-family: Arial, sans-serif;
+    transition: background-color 0.5s;
+}
+
+button {
+    padding: 15px 25px;
+    margin: 10px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+body.active {
+    background-color: #c65d32;
+}
