@@ -1,22 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Le Cri Projection</title>
-    <link rel="stylesheet" href="/src/style.css">
+<meta charset="utf-8">
+<title>Projection · Réveille le Cri</title>
+<link rel="stylesheet" href="./src/tactile/projection.css">
 </head>
 <body>
-    <h1>Projection</h1>
+  <!-- jauge -->
+  <div id="jauge"><div id="remplissage"></div><i id="seuil"></i></div>
 
-    <p id="status">En attente...</p>
+  <canvas id="toile"></canvas>
+  <p id="legende">Le Cri Edvard Munch 1893</p>
 
-    <div id="playground">
-        <div id="hitbox">
-            <div id="object"></div>
-        </div>
-    </div>
-
-    <script type="module" src="/src/projection.js"></script>
+<script src="./src/tactile/commun.js"></script>
+<script src="./src/tactile/projection.js"></script>
 </body>
 </html>

@@ -1,0 +1,108 @@
+:root { 
+       --encre:#1f2433; 
+       --accent:#c2410c; 
+       --doux:#fbf3ee; 
+       --trait:#c9b6aa;
+}
+
+* { 
+       box-sizing: border-box; 
+}
+
+html, body { 
+       height:100%; 
+}
+
+body { 
+       margin:0; 
+       background:var(--doux); 
+       color:var(--encre);
+       font-family: system-ui, sans-serif; 
+       display:flex; flex-direction:column;
+       align-items:center; 
+       padding:16px; gap:12px; 
+       user-select:none; 
+       overflow:hidden; 
+}
+
+h1 { 
+       font-size:22px; margin:0; 
+}
+
+main { 
+       flex:1; width:100%; 
+       max-width:1100px; 
+       min-height:0;
+       display:grid; 
+       grid-template-columns: auto 1fr auto; 
+       gap:20px; align-items:stretch; 
+}
+
+.colonne { 
+       display:flex; gap:20px; 
+}
+
+.curseur { 
+       display:flex; 
+       flex-direction:column; 
+       align-items:center; 
+       gap:8px;
+       width:96px; 
+}
+
+.curseur span { 
+       font-size:18px; 
+       font-weight:600; 
+       text-align:center; 
+       height:46px; 
+       display:flex; 
+       align-items:center; 
+}
+
+.piste { 
+       position:relative; 
+       flex:1; 
+       width:84px; 
+       border-radius:42px;
+       touch-action:none;
+       background:#fff; 
+       border:3px solid var(--trait); 
+}
+
+.rempli { 
+       position:absolute; 
+       left:0; 
+       right:0; 
+       bottom:0;
+       height:68px; 
+       border-radius:42px; 
+       background:#fde3cf; 
+}
+
+.bouton { 
+       position:absolute; 
+       left:50%; 
+       bottom:0%; 
+       width:68px;
+       height:68px; 
+       margin:0 0 0 -34px;
+       border-radius:50%; 
+       background:var(--accent); 
+}
+
+#onde { 
+       width:100%; 
+       height:100%; 
+       min-width:0; 
+       background:#fff;
+       border:3px solid var(--trait); border-radius:18px; 
+}
+
+.test { 
+       padding:8px 14px; 
+       border:2px dashed var(--trait); 
+       border-radius:12px;
+       font-size:13px; 
+       color:#595959; 
+       text-align:center; 
+}
