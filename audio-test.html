@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Laboratoire audio</title>
+</head>
+<body>
+
+    <h1>Laboratoire audio</h1>
+
+    <button id="start">Activer le microphone</button>
+    <button id="stop">Désactiver le microphone</button>
+
+    <h2>Effets vocaux</h2>
+
+    <p>Intensité de l'écho</p>
+    <input type="range" id="echo"
+        min="0" max="1" step="0.01" value="0">
+
+    <p>Intensité du tremblement</p>
+    <input type="range" id="tremolo"
+        min="0" max="1" step="0.01" value="0">
+
+    <p>Intensité de la distorsion</p>
+    <input type="range" id="distortion"
+        min="0" max="1" step="0.01" value="0">
+
+    <p>Hauteur de la voix (grave / aiguë)</p>
+    <input type="range" id="pitch"
+        min="-6" max="6" step="0.5" value="0">
+
+    <hr>
+
+    <h2>Ambiances sonores</h2>
+
+    <button id="startAmbience">Activer l'ambiance</button>
+    <button id="stopAmbience">Arrêter l'ambiance</button>
+
+    <p>Volume des vagues</p>
+    <input type="range" id="waves"
+        min="0" max="1" step="0.01" value="0.08">
+
+    <p>Volume des mouettes</p>
+    <input type="range" id="seagulls"
+        min="0" max="1" step="0.01" value="0.4">
+
+    <script type="module" src="/src/audio-test.js"></script>
+
+</body>
+</html>
