@@ -5,7 +5,9 @@ Commande kiosk pour projection : & "C:\Program Files\Google\Chrome\Application\c
 
 npm install tone
 
+npm run dev -- --host
 
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 Architecture du projet
 
