@@ -1,0 +1,88 @@
+html, body {
+    margin:0;
+    height:100%;
+    background:#e8a23a;
+    overflow:hidden;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+canvas {
+    display:block;
+    width:100vw;
+    height:100vh;
+}
+
+/* jauge verticale, à droite de l'écran : même papier et même encre que la tablette */
+#jauge {
+    position:fixed;
+    right:5vw;
+    width:92px;           /* la hauteur et la position verticale sont réglées dans projection.js, sur celles de l'œuvre */
+    z-index:2;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+}
+
+#titreJauge {
+    width:100%;
+    padding:4px 0 6px;
+    text-align:center;
+    font-size:26px;
+    font-style:italic;
+    background:#fbf3ee;
+    border:3px solid #1f2433;
+    border-radius:22px;
+}
+
+#cuve {
+    position:relative;
+    flex:1;
+    width:62px;
+    background:rgba(251,243,238,.93);
+    border:3px solid #1f2433;
+    border-radius:31px;
+}
+
+/* la jauge se remplit du bas vers le haut */
+#remplissage {
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:0;
+    border-radius:28px;
+    background:#2e4a7d;   /* bleu du fjord : contraste avec le ciel orange */
+}
+
+/* trait du seuil à atteindre */
+#seuil {
+    position:absolute;
+    left:-9px;
+    right:-9px;
+    height:10px;
+    border-radius:5px;
+    background:#fbf3ee;
+    border:2px solid #1f2433;
+}
+
+#legende {
+    position:fixed;
+    bottom:2vh;
+    left:50%;
+    transform:translateX(-50%);
+    margin:0;
+    padding:4px 22px 6px;
+    font-size:22px;
+    font-style:italic;
+    color:#1f2433;
+    background:#fbf3ee;
+    border:3px solid #1f2433;
+    border-radius:24px;
+    opacity:0;
+    transition:opacity 1s;
+}
+
+#legende.visible {
+    opacity:1;
+}

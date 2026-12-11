@@ -1,23 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Le Cri Tactile</title>
-    <link rel="stylesheet" href="/src/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Tactile · Réveille le Cri</title>
+<link rel="stylesheet" href="./src/tactile + projection V1/tactile.css">
 </head>
 <body>
-    <h1>Interface tactile</h1>
+  <!-- vagues en fond, comme le paysage du tableau -->
+  <canvas id="fond"></canvas>
 
-    <button id="activate">Réveiller le Cri</button>
-    <button id="reset">Réinitialiser</button>
+  <h1>Règle les effets de ta voix</h1>
 
-    <div id="playground">
-    <div id="hitbox">
-        <div id="object"></div>
+  <main>
+    <!-- deux curseurs sur le bord gauche -->
+    <section class="colonne">
+      <div class="curseur" data-nom="echo">
+        <div class="piste"><div class="rempli"></div><div class="bouton"></div></div>
+        <span>ÉCHO</span>
       </div>
-    </div>
+      <div class="curseur" data-nom="tremblement">
+        <div class="piste"><div class="rempli"></div><div class="bouton"></div></div>
+        <span>TREMBLEMENT</span>
+      </div>
+    </section>
 
-    <script type="module" src="/src/tactile.js"></script>
+    <!-- la sinusoïde en temps réel -->
+    <canvas id="onde"></canvas>
+
+    <!-- deux curseurs sur le bord droit -->
+    <section class="colonne">
+      <div class="curseur" data-nom="distorsion">
+        <div class="piste"><div class="rempli"></div><div class="bouton"></div></div>
+        <span>DISTORTION</span>
+      </div>
+      <div class="curseur" data-nom="hauteur">
+        <div class="piste"><div class="rempli"></div><div class="bouton"></div></div>
+        <span>AIGU / GRAVE</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- TEMPORAIRE : remplace le micro pour tester -->
+  <div class="test">
+    Test sans micro : voix simulée
+    <input type="range" id="voixTest" min="0" max="100" value="0">
+  </div>
+
+<script src="./src/tactile + projection V1/commun.js"></script>
+<script src="./src/tactile + projection V1/tactile.js"></script>
 </body>
 </html>
