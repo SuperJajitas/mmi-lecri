@@ -3,13 +3,13 @@ const c = toile.getContext("2d");
 function redimensionner() { toile.width = innerWidth; toile.height = innerHeight; }
 addEventListener("resize", redimensionner); redimensionner();
 
-document.getElementById("seuil").style.left = (SEUIL * 100) + "%";
+document.getElementById("seuil").style.bottom = (SEUIL * 100) + "%"; // la jauge est verticale
 ecouter(() => {});
 
 //  Image
-const LARG = 480, HAUT = 270;                       // petite taille pour le calcul du glitch
+const HAUT = 540;                                   // hauteur de la petite image pour le calcul du glitch
+let LARG = 0;                                       // calculée à partir de l'image : aucune déformation
 const source = document.createElement("canvas");
-source.width = LARG; source.height = HAUT;
 const sc = source.getContext("2d");
 let donneesSource = null;                           // vide tant que l'image n'est pas chargée
 let imageOriginale = null;                          // image pleine taille
@@ -17,19 +17,19 @@ let imageOriginale = null;                          // image pleine taille
 const img = new Image();
 img.onload = () => {
   imageOriginale = img;
-  // recadrage "cover" vers la petite taille
-  const r = Math.max(LARG / img.width, HAUT / img.height);
-  const w = img.width * r, h = img.height * r;
-  sc.drawImage(img, (LARG - w) / 2, (HAUT - h) / 2, w, h);
+  // la petite image garde exactement les proportions de l'œuvre
+  LARG = Math.round(HAUT * img.width / img.height);
+  source.width = LARG; source.height = HAUT;
+  sortie.width = LARG; sortie.height = HAUT;
+  donneesSortie = so.createImageData(LARG, HAUT);
+  sc.drawImage(img, 0, 0, LARG, HAUT);
   donneesSource = sc.getImageData(0, 0, LARG, HAUT);
 };
-img.src = "./images/le-cri.jpg";
 
 // ---- Glitch : spirale + décalage des couleurs + bandes ----
 const sortie = document.createElement("canvas");
-sortie.width = LARG; sortie.height = HAUT;
 const so = sortie.getContext("2d");
-const donneesSortie = so.createImageData(LARG, HAUT);
+let donneesSortie = null;
 
 function deformer(k, t) {
   const src = donneesSource.data, dst = donneesSortie.data;
@@ -57,15 +57,17 @@ function deformer(k, t) {
   so.putImageData(donneesSortie, 0, 0);
 }
 
+img.src = "./images/le-cri.jpg";   // chargée une fois tout le reste déclaré
+
 let k = 1;       // 1 = image en bazar, 0 = œuvre rétablie
 let t = 0;
 function boucle() {
   t += 0.016;
   const L = toile.width, H = toile.height;
 
-  // pas d'image : écran noir, on attend
+  // pas encore d image : on montre juste le ciel
+  dessinerCiel(c, L, H, t, Math.min(1, etat.jauge));   // même ciel que la tablette
   if (!donneesSource) {
-    c.fillStyle = "#000"; c.fillRect(0, 0, L, H);
     requestAnimationFrame(boucle);
     return;
   }
@@ -74,30 +76,49 @@ function boucle() {
   k += ((1 - progres) - k) * 0.08;               // glissement doux
   if (progres >= 1 && k < 0.02) k = 0;
 
+  // rectangle de l'œuvre : mêmes proportions que l'image, centré, sans déformation
+  const rapport = imageOriginale.width / imageOriginale.height;
+  let rh = H * 0.86, rw = rh * rapport;
+  if (rw > L * 0.7) { rw = L * 0.7; rh = rw / rapport; }   // sécurité pour les très petits écrans
+  const rx = (L - rw) / 2, ry = H * 0.045;
+
+  // la jauge (avec son titre) a exactement la hauteur du cadre de l'œuvre
+  const jauge = document.getElementById("jauge");
+  jauge.style.top = (ry - 14) + "px";
+  jauge.style.height = (rh + 28) + "px";
+
+  // cadre : fine bordure d'encre + liseré crème autour de l'œuvre
+  // (tous les angles sont arrondis)
+  c.fillStyle = "#1f2433"; c.beginPath(); c.roundRect(rx - 14, ry - 14, rw + 28, rh + 28, 32); c.fill();
+  c.fillStyle = "#fbf3ee"; c.beginPath(); c.roundRect(rx - 8, ry - 8, rw + 16, rh + 16, 26); c.fill();
+
+  // l'œuvre est découpée dans un rectangle aux angles arrondis
+  c.save();
+  c.beginPath(); c.roundRect(rx, ry, rw, rh, 20); c.clip();
+
   if (k === 0) {
     // œuvre rétablie, en pleine qualité
     c.imageSmoothingEnabled = true;
-    const r = Math.max(L / imageOriginale.width, H / imageOriginale.height);
-    const w = imageOriginale.width * r, h = imageOriginale.height * r;
-    c.drawImage(imageOriginale, (L - w) / 2, (H - h) / 2, w, h);
+    c.drawImage(imageOriginale, rx, ry, rw, rh);
   } else {
     deformer(k, t);
     c.imageSmoothingEnabled = k < 0.15;           // pixels visibles quand c'est le bazar
-    c.drawImage(sortie, 0, 0, L, H);
-    // bandes décalées (le "bug")
+    c.drawImage(sortie, rx, ry, rw, rh);
+    // bandes décalées (le "bug"), uniquement à l'intérieur du rectangle
     const bandes = Math.floor(k * 10);
     for (let n = 0; n < bandes; n++) {
-      const y = Math.random() * H, h = 6 + Math.random() * 50 * k;
-      const decalage = (Math.random() - 0.5) * 200 * k;
-      c.drawImage(toile, 0, y, L, h, decalage, y, L, h);
+      const y = ry + Math.random() * rh, h = 6 + Math.random() * 50 * k;
+      const decalage = (Math.random() - 0.5) * rw * 0.5 * k;
+      c.drawImage(toile, rx, y, rw, h, rx + decalage, y, rw, h);
       if (Math.random() < 0.15 * k) {
         c.fillStyle = Math.random() < 0.5 ? "#0ff" : "#f0f";
-        c.globalAlpha = 0.25; c.fillRect(0, y, L, h); c.globalAlpha = 1;
+        c.globalAlpha = 0.25; c.fillRect(rx, y, rw, h); c.globalAlpha = 1;
       }
     }
   }
+  c.restore();
 
-  document.getElementById("remplissage").style.width = (Math.min(1, etat.jauge) * 100) + "%";
+  document.getElementById("remplissage").style.height = (Math.min(1, etat.jauge) * 100) + "%";
   document.getElementById("legende").classList.toggle("visible", k === 0);
   requestAnimationFrame(boucle);
 }

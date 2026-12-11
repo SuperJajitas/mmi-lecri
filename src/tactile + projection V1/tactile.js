@@ -57,7 +57,7 @@ function dessiner() {
   c.clearRect(0, 0, L, H);
 
   // ligne du milieu
-  c.strokeStyle = "#eadfd6"; c.lineWidth = 2 * devicePixelRatio;
+  c.strokeStyle = "#c9b6aa"; c.lineWidth = 2 * devicePixelRatio;
   c.beginPath(); c.moveTo(0, H / 2); c.lineTo(L, H / 2); c.stroke();
 
   const amplitude = (0.06 + etat.voix * 0.38) * H;
@@ -80,3 +80,23 @@ function dessiner() {
   requestAnimationFrame(dessiner);
 }
 dessiner();
+
+
+// Le ciel peint en fond (même fonction que la projection)
+const fond = document.getElementById("fond");
+const cf = fond.getContext("2d");
+let tempsFond = 0;
+
+function redimensionnerFond() {
+  fond.width = innerWidth;
+  fond.height = innerHeight;
+}
+addEventListener("resize", redimensionnerFond);
+redimensionnerFond();
+
+function dessinerFond() {
+  tempsFond += 0.016;
+  dessinerCiel(cf, fond.width, fond.height, tempsFond, Math.min(1, etat.jauge));
+  requestAnimationFrame(dessinerFond);
+}
+dessinerFond();

@@ -7,33 +7,36 @@
 <link rel="stylesheet" href="./src/tactile + projection V1/tactile.css">
 </head>
 <body>
+  <!-- vagues en fond, comme le paysage du tableau -->
+  <canvas id="fond"></canvas>
+
   <h1>Règle les effets de ta voix</h1>
 
   <main>
-    <!-- deux curseurs à gauche -->
+    <!-- deux curseurs sur le bord gauche -->
     <section class="colonne">
       <div class="curseur" data-nom="echo">
         <div class="piste"><div class="rempli"></div><div class="bouton"></div></div>
-        <span>écho</span>
+        <span>ÉCHO</span>
       </div>
       <div class="curseur" data-nom="tremblement">
         <div class="piste"><div class="rempli"></div><div class="bouton"></div></div>
-        <span>tremblement</span>
+        <span>TREMBLEMENT</span>
       </div>
     </section>
 
     <!-- la sinusoïde en temps réel -->
     <canvas id="onde"></canvas>
 
-    <!-- deux curseurs à droite -->
+    <!-- deux curseurs sur le bord droit -->
     <section class="colonne">
       <div class="curseur" data-nom="distorsion">
         <div class="piste"><div class="rempli"></div><div class="bouton"></div></div>
-        <span>distorsion</span>
+        <span>DISTORTION</span>
       </div>
       <div class="curseur" data-nom="hauteur">
         <div class="piste"><div class="rempli"></div><div class="bouton"></div></div>
-        <span>aigu / grave</span>
+        <span>AIGU / GRAVE</span>
       </div>
     </section>
   </main>
