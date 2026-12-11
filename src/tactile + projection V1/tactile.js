@@ -19,6 +19,14 @@ import {
     stopAmbience
 } from "../audio/ambience.js";
 
+import { createAttract } from "../screens/attract.js";
+
+import {
+    STATES,
+    setState,
+    registerActivity
+} from "../states.js";
+
 function appliquerEffet(nom, valeur) {
     switch (nom) {
         case "echo":
@@ -82,6 +90,10 @@ document.querySelectorAll(".curseur").forEach((curseur) => {
   piste.addEventListener("pointerdown", (e) => { piste.setPointerCapture(e.pointerId); deplacer(e); });
   piste.addEventListener("pointermove", (e) => { if (piste.hasPointerCapture(e.pointerId)) deplacer(e); });
   placer(etat[nom]);
+
+  document.addEventListener("reset-effects", () => {
+    placer(etat[nom]);
+});
 });
 
 ecouter(() => {}); // si la voix arrive d'une autre page
@@ -158,3 +170,25 @@ function dessinerFond() {
   requestAnimationFrame(dessinerFond);
 }
 dessinerFond();
+
+// Création des écrans
+createAttract();
+
+// Interaction avec l'accueil
+document.getElementById("entrer").addEventListener("click", () => {
+    setState(STATES.EXPLORATION);
+});
+
+// Détection des interactions tactiles
+document.addEventListener("pointerdown", registerActivity);
+
+document.addEventListener("pointermove", (event) => {
+    if (event.buttons !== 0) {
+        registerActivity();
+    }
+});
+
+document.addEventListener("pointerup", registerActivity);
+
+// Initialisation de la machine à états
+setState(STATES.ATTRACT);

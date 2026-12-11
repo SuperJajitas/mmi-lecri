@@ -19,6 +19,7 @@ const canal = new BroadcastChannel("borne");
 
 // valeurs entre 0 et 1
 const etat = {
+  state: "ATTRACT",
   voix: 0,          //volume de la voix (0 = silence, 1 = cri)
   echo: 0,
   tremblement: 0,
@@ -26,6 +27,16 @@ const etat = {
   hauteur: 0.5,       // aigu / grave
   jauge: 0,
 };
+
+export function resetEffects() {
+    envoyer({
+        voix: 0,
+        echo: 0,
+        tremblement: 0,
+        distorsion: 0,
+        hauteur: 0.5
+    });
+}
 
 // 1 = effet pile sur la bonne valeur, 0 = trop loin
 function proximite(valeur, cible) {

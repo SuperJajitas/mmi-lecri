@@ -1,0 +1,102 @@
+/* Écran d'accueil */
+
+#accueil {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(31, 36, 51, 0.15);
+    touch-action: none;
+}
+
+#accueil[hidden] {
+    display: none;
+}
+
+/* Zone interactive */
+
+#entrer {
+    position: relative;
+
+    width: 75%;
+    max-width: 1000px;
+    height: 50%;
+
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    touch-action: none;
+}
+
+/* Onde animée */
+
+.onde-accueil {
+    width: 100%;
+    overflow: visible;
+
+    fill: none;
+    stroke: var(--papier);
+    stroke-width: 5;
+    stroke-linecap: round;
+
+    filter: drop-shadow(0 0 12px rgba(255,255,255,.5));
+
+    animation: attract-respiration 3s ease-in-out infinite;
+}
+
+@keyframes attract-respiration {
+    0%, 100% {
+        transform: scaleY(0.7);
+        opacity: 0.7;
+    }
+
+    50% {
+        transform: scaleY(1.2);
+        opacity: 1;
+    }
+}
+
+/* Doigt fantôme */
+
+.doigt-fantome {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: 70px;
+
+    pointer-events: none;
+
+    animation: attract-invitation 2.5s ease-in-out infinite;
+}
+
+.doigt-fantome svg {
+    width: 100%;
+    fill: var(--papier);
+    stroke: var(--encre);
+    stroke-width: 2;
+}
+
+@keyframes attract-invitation {
+    0%, 100% {
+        transform: translate(-50%, 50px);
+        opacity: 0;
+    }
+
+    40%, 60% {
+        transform: translate(-50%, 0);
+        opacity: 0.9;
+    }
+}
+
+/* Masquer l'interface d'exploration */
+
+body[data-state="ATTRACT"] > h1,
+body[data-state="ATTRACT"] > main,
+body[data-state="ATTRACT"] > .audio-controls {
+    visibility: hidden;
+}
