@@ -69,7 +69,7 @@ img.src = "./images/le-cri.jpg";   // chargée une fois tout le reste déclaré
 // ---- Réglages à ajuster en testant ----
 const DESCENTE_JAUGE = 0.12;     // vitesse de descente de la jauge, par seconde (plus petit = plus lent)
 const DUREE_AU_DESSUS = 2;       // secondes passées au-dessus du seuil avant le verrouillage
-const DUREE_VERROUILLAGE = 30;   // secondes pendant lesquelles l'œuvre reste figée (Infinity = jamais)
+const DUREE_VERROUILLAGE = 10;   // secondes pendant lesquelles l'œuvre reste figée (Infinity = jamais)
 
 let k = 1;       // 1 = image en bazar, 0 = œuvre rétablie
 let t = 0;
