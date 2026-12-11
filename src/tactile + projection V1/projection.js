@@ -66,22 +66,57 @@ function deformer(k, t) {
 
 img.src = "./images/le-cri.jpg";   // chargée une fois tout le reste déclaré
 
+// ---- Réglages à ajuster en testant ----
+const DESCENTE_JAUGE = 0.12;     // vitesse de descente de la jauge, par seconde (plus petit = plus lent)
+const DUREE_AU_DESSUS = 2;       // secondes passées au-dessus du seuil avant le verrouillage
+const DUREE_VERROUILLAGE = 30;   // secondes pendant lesquelles l'œuvre reste figée (Infinity = jamais)
+
 let k = 1;       // 1 = image en bazar, 0 = œuvre rétablie
 let t = 0;
+let jaugeAff = 0;        // jauge affichée : monte vite, descend lentement
+let auDessus = 0;        // temps passé au-dessus du seuil
+let verrouille = false;  // true = œuvre figée, plus aucune déformation
+let tVerrou = 0;
+let dernier = performance.now();
+
+function reinitialiser() {
+  verrouille = false; auDessus = 0; tVerrou = 0; jaugeAff = 0; k = 1;
+}
+addEventListener("keydown", (e) => { if (e.key === "r") reinitialiser(); });   // touche R pour repartir à zéro
+
 function boucle() {
   t += 0.016;
+  const maintenant = performance.now();
+  const dt = Math.min(0.1, (maintenant - dernier) / 1000);
+  dernier = maintenant;
   const L = toile.width, H = toile.height;
 
+  // la jauge affichée suit la vraie jauge : rapide à la montée, lente à la descente
+  if (!verrouille) {
+    const cible = Math.min(1, etat.jauge);
+    if (cible > jaugeAff) jaugeAff += (cible - jaugeAff) * Math.min(1, dt * 8);
+    else jaugeAff = Math.max(cible, jaugeAff - DESCENTE_JAUGE * dt);
+
+    // verrouillage : assez longtemps au-dessus du seuil
+    auDessus = jaugeAff >= SEUIL ? auDessus + dt : 0;
+    if (auDessus >= DUREE_AU_DESSUS) { verrouille = true; tVerrou = 0; }
+  } else {
+    jaugeAff = 1;
+    tVerrou += dt;
+    if (tVerrou >= DUREE_VERROUILLAGE) reinitialiser();
+  }
+
   // pas encore d image : on montre juste le ciel
-  dessinerCiel(c, L, H, t, Math.min(1, etat.jauge));   // même ciel que la tablette
+  dessinerCiel(c, L, H, t, jaugeAff);   // même ciel que la tablette
   if (!donneesSource) {
     requestAnimationFrame(boucle);
     return;
   }
 
-  const progres = Math.min(1, etat.jauge / SEUIL);
+  const progres = verrouille ? 1 : Math.min(1, jaugeAff / SEUIL);
   k += ((1 - progres) - k) * 0.08;               // glissement doux
   if (progres >= 1 && k < 0.02) k = 0;
+  if (verrouille && k < 0.02) k = 0;
 
   // rectangle de l'œuvre : mêmes proportions que l'image, centré, sans déformation
   const rapport = imageOriginale.width / imageOriginale.height;
@@ -125,7 +160,9 @@ function boucle() {
   }
   c.restore();
 
-  document.getElementById("remplissage").style.height = (Math.min(1, etat.jauge) * 100) + "%";
+  document.getElementById("remplissage").style.height = (jaugeAff * 100) + "%";
+  // le trait du seuil devient orange pendant le décompte, puis reste orange une fois verrouillé
+  document.getElementById("seuil").style.background = (auDessus > 0 || verrouille) ? "#c2410c" : "#fbf3ee";
   document.getElementById("legende").classList.toggle("visible", k === 0);
   requestAnimationFrame(boucle);
 }
