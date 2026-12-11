@@ -1,3 +1,64 @@
+import {
+    etat,
+    envoyer,
+    ecouter,
+    dessinerCiel
+} from "./commun.js";
+
+import {
+    startAudio,
+    stopAudio,
+    setEcho,
+    setTremolo,
+    setDistortion,
+    setPitch
+} from "../audio/audio.js";
+
+import {
+    startAmbience,
+    stopAmbience
+} from "../audio/ambience.js";
+
+function appliquerEffet(nom, valeur) {
+    switch (nom) {
+        case "echo":
+            setEcho(valeur);
+            break;
+
+        case "tremblement":
+            setTremolo(valeur);
+            break;
+
+        case "distorsion":
+            setDistortion(valeur);
+            break;
+
+        case "hauteur":
+            setPitch((valeur - 0.5) * 12);
+            break;
+    }
+}
+
+document.getElementById("startAudio").addEventListener("click", async () => {
+    try {
+        await startAudio();
+        await startAmbience();
+
+        appliquerEffet("echo", etat.echo);
+        appliquerEffet("tremblement", etat.tremblement);
+        appliquerEffet("distorsion", etat.distorsion);
+        appliquerEffet("hauteur", etat.hauteur);
+
+    } catch (error) {
+        console.error("Erreur audio :", error);
+    }
+});
+
+document.getElementById("stopAudio").addEventListener("click", async () => {
+    stopAmbience();
+    await stopAudio();
+});
+
 // Curseurs verticaux : chaque curseur gère son propre doigt
 document.querySelectorAll(".curseur").forEach((curseur) => {
   const nom = curseur.dataset.nom;
@@ -15,6 +76,7 @@ document.querySelectorAll(".curseur").forEach((curseur) => {
     let valeur = 1 - (evenement.clientY - zone.top) / zone.height; // en bas = 0, en haut = 1
     valeur = Math.max(0, Math.min(1, valeur));
     placer(valeur);
+    appliquerEffet(nom, valeur);
     envoyer({ [nom]: valeur });
   }
   piste.addEventListener("pointerdown", (e) => { piste.setPointerCapture(e.pointerId); deplacer(e); });
@@ -22,10 +84,6 @@ document.querySelectorAll(".curseur").forEach((curseur) => {
   placer(etat[nom]);
 });
 
-// Voix simulée
-document.getElementById("voixTest").addEventListener("input", (e) => {
-  envoyer({ voix: e.target.value / 100 });
-});
 ecouter(() => {}); // si la voix arrive d'une autre page
 
 // Sinusoïde en temps réel

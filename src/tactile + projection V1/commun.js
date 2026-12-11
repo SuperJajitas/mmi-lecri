@@ -1,4 +1,14 @@
 //  Partie commune : ce que la tablette et la projection partagent
+export {
+    SEUIL,
+    CIBLES,
+    TOLERANCE,
+    etat,
+    envoyer,
+    ecouter,
+    dessinerCiel
+};
+
 
 const SEUIL = 0.7; // jauge à atteindre pour que l'image redevienne l'œuvre
 
@@ -13,7 +23,7 @@ const etat = {
   echo: 0,
   tremblement: 0,
   distorsion: 0,
-  hauteur: 0,       // aigu / grave
+  hauteur: 0.5,       // aigu / grave
   jauge: 0,
 };
 

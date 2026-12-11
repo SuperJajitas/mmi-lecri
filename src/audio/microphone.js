@@ -1,6 +1,10 @@
-// Temporaire, en attendant le code d'Ayleen
+import { envoyer as envoyerEtat } from "../tactile + projection V1/commun.js";
+
 function envoyer(data) {
-    // Affichage de l'intensité dans le laboratoire
+    // Transmission à l'interface tactile et à la projection
+    envoyerEtat(data);
+
+    // Conservation de la jauge du laboratoire audio
     const gauge = document.querySelector("#voiceLevel");
     const label = document.querySelector("#voiceValue");
 

@@ -1,3 +1,10 @@
+import {
+    SEUIL,
+    etat,
+    ecouter,
+    dessinerCiel
+} from "./commun.js";
+
 const toile = document.getElementById("toile");
 const c = toile.getContext("2d");
 function redimensionner() { toile.width = innerWidth; toile.height = innerHeight; }

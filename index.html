@@ -41,13 +41,13 @@
     </section>
   </main>
 
-  <!-- TEMPORAIRE : remplace le micro pour tester -->
-  <div class="test">
-    Test sans micro : voix simulée
-    <input type="range" id="voixTest" min="0" max="100" value="0">
-  </div>
+<div class="audio-controls">
+    <button id="startAudio">Activer le micro</button>
+    <button id="stopAudio">Couper le micro</button>
+</div>
 
-<script src="./src/tactile + projection V1/commun.js"></script>
-<script src="./src/tactile + projection V1/tactile.js"></script>
+<script type="module"
+    src="./src/tactile + projection V1/tactile.js">
+</script>
 </body>
 </html>
