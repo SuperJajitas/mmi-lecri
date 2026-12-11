@@ -1,3 +1,5 @@
+import { startAmbience, stopAmbience } from "./audio/ambience.js";
+
 import {
     startAudio,
     stopAudio,
@@ -6,14 +8,6 @@ import {
     setDistortion,
     setPitch
 } from "./audio/audio.js";
-
-
-import {
-    startAmbience,
-    stopAmbience,
-    setWavesVolume,
-    setSeagullsVolume
-} from "./audio/ambience.js";
 
 
 // ==============================
@@ -68,24 +62,9 @@ document.querySelector("#pitch")
 // ==============================
 
 document.querySelector("#startAmbience")
-    .addEventListener("click", async () => {
-        setWavesVolume(Number(document.querySelector("#waves").value));
-        setSeagullsVolume(Number(document.querySelector("#seagulls").value));
-
-        await startAmbience();
-    });
+    .addEventListener("click", startAmbience);
 
 document.querySelector("#stopAmbience")
     .addEventListener("click", stopAmbience);
-
-document.querySelector("#waves")
-    .addEventListener("input", (event) => {
-        setWavesVolume(Number(event.target.value));
-    });
-
-document.querySelector("#seagulls")
-    .addEventListener("input", (event) => {
-        setSeagullsVolume(Number(event.target.value));
-    });
 
 console.log("Laboratoire audio chargé");

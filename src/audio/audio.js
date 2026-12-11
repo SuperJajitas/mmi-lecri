@@ -1,4 +1,4 @@
-import * as Tone from "tone";
+import { getAudioEngine } from "./context.js";
 
 import { startMicrophone, stopMicrophone } from "./microphone.js";
 import { createEcho } from "./effects/echo.js";
@@ -9,33 +9,48 @@ import { createPitch } from "./effects/pitch.js";
 let audioContext;
 let volume;
 let source;
+let compressor;
 
 let echo;
 let tremolo;
 let distortion;
 let pitch;
 
+let active = false;
+
 // Limites individuelles des effets
 const LIMITS = {
     echo: 0.6,
-    tremolo: 0.5,
+    tremolo: 0.85,
     distortion: 0.2,
-    pitch: 4
+    pitch: 2
 };
 
 export async function startAudio() {
-    if (audioContext) return;
+    if (active) return;
+
+    active = true;
 
     try {
-        await Tone.start();
+        const engine = await getAudioEngine();
 
-        audioContext = Tone.getContext().rawContext;
+        audioContext = engine.audioContext;
 
         source = await startMicrophone(audioContext);
 
         volume = audioContext.createGain();
-        volume.gain.value = 0.5;
+        volume.gain.value = 1.5;
 
+        // Compresseur vocal
+        compressor = audioContext.createDynamicsCompressor();
+
+        compressor.threshold.value = -18;
+        compressor.knee.value = 6;
+        compressor.ratio.value = 12;
+        compressor.attack.value = 0.003;
+        compressor.release.value = 0.2;
+
+        // Création des effets
         echo = createEcho(audioContext);
         tremolo = createTremolo(audioContext);
         distortion = createDistortion(audioContext);
@@ -46,31 +61,35 @@ export async function startAudio() {
         pitch.output.connect(distortion.input);
         distortion.output.connect(tremolo.input);
         tremolo.output.connect(echo.input);
-        echo.output.connect(volume);
-        //volume.connect(audioContext.destination);
+
+        // Compression du signal vocal
+        echo.output.connect(compressor);
+        compressor.connect(volume);
+
+        // Sortie vers le moteur audio commun
+        volume.connect(engine.master);
 
         console.log("Audio activé");
 
     } catch (error) {
         console.error("Erreur initiale :", error);
 
-        try {
-            await stopAudio();
-        } catch (cleanupError) {
-            console.error("Erreur de nettoyage :", cleanupError);
-        }
+        await stopAudio();
 
         throw error;
     }
 }
 
 export async function stopAudio() {
-    if (!audioContext) return;
+    if (!active) return;
+
+    active = false;
 
     stopMicrophone();
 
     source?.disconnect();
     volume?.disconnect();
+    compressor?.disconnect();
 
     tremolo?.stop?.();
     pitch?.stop?.();
@@ -87,11 +106,12 @@ export async function stopAudio() {
     pitch?.input.disconnect();
     pitch?.output.disconnect();
 
-    await audioContext.suspend();
+    // On ne suspend pas le contexte audio commun
 
     audioContext = null;
     source = null;
     volume = null;
+    compressor = null;
 
     echo = null;
     tremolo = null;

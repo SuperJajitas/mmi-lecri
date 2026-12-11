@@ -1,5 +1,12 @@
 // Temporaire, en attendant le code d'Ayleen
-function envoyer(data) {}
+function envoyer(data) {
+    // Affichage de l'intensité dans le laboratoire
+    const gauge = document.querySelector("#voiceLevel");
+    const label = document.querySelector("#voiceValue");
+
+    if (gauge) gauge.value = data.voix;
+    if (label) label.textContent = Math.round(data.voix * 100) + "%";
+}
 
 let stream;
 let source;
@@ -7,15 +14,25 @@ let analyser;
 let audioData;
 let animationId;
 
+let voiceLevel = 0;
+
+// Paramètres de calibration
+const NOISE_FLOOR = 0.005;
+const MAX_LEVEL = 0.026;
+const SMOOTHING = 0.15;
+
 export async function startMicrophone(audioContext) {
     stream = await navigator.mediaDevices.getUserMedia({
         audio: {
-        echoCancellation: true,
-        noiseSuppression: false,
-        autoGainControl: false,
-        channelCount: 1
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+            channelCount: 1
         }
     });
+
+    console.log("Microphone utilisé :", stream.getAudioTracks()[0].label);
+    console.log("Configuration :", stream.getAudioTracks()[0].getSettings());
 
     source = audioContext.createMediaStreamSource(stream);
 
@@ -36,11 +53,15 @@ export async function startMicrophone(audioContext) {
 export function stopMicrophone() {
     cancelAnimationFrame(animationId);
 
+    voiceLevel = 0;
     envoyer({ voix: 0 });
 
     if (stream) {
         stream.getTracks().forEach(track => track.stop());
     }
+
+    source?.disconnect();
+    analyser?.disconnect();
 
     stream = null;
     source = null;
@@ -62,10 +83,24 @@ function analyseVolume() {
         sum += audioData[i] * audioData[i];
     }
 
+    // Calcul de l'amplitude RMS
     const rms = Math.sqrt(sum / audioData.length);
-    const voix = Math.min(1, rms * 5);
 
-    envoyer({ voix });
+    // Normalisation entre 0 et 1
+    const normalized = Math.max(
+        0,
+        Math.min(1, (rms - NOISE_FLOOR) / (MAX_LEVEL - NOISE_FLOOR))
+    );
+
+    // Lissage de l'intensité
+    voiceLevel += (normalized - voiceLevel) * SMOOTHING;
+
+    // Retour à zéro
+    if (voiceLevel < 0.005) {
+        voiceLevel = 0;
+    }
+
+    envoyer({ voix: voiceLevel });
 
     animationId = requestAnimationFrame(analyseVolume);
 }

@@ -1,14 +1,34 @@
-const vagues = new Audio("/audio/vagues.mp3");
-const mouettes = new Audio("/audio/mouettes.mp3");
+import { getAudioEngine } from "./context.js";
 
-vagues.loop = true;
-vagues.volume = 0.05;
+let audioContext;
 
-mouettes.loop = false;
-mouettes.volume = 0.7;
+let wavesBuffer;
+let seagullsBuffer;
+
+let wavesSource;
+let seagullsSource;
+
+let wavesGain;
+let seagullsGain;
 
 let timer = null;
 let active = false;
+
+// Volumes fixes des ambiances
+const WAVES_VOLUME = 0.1;
+const SEAGULLS_VOLUME = 0.4;
+
+async function loadSound(url) {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error(`Impossible de charger ${url}`);
+    }
+
+    const data = await response.arrayBuffer();
+
+    return await audioContext.decodeAudioData(data);
+}
 
 export async function startAmbience() {
     if (active) return;
@@ -16,8 +36,42 @@ export async function startAmbience() {
     active = true;
 
     try {
-        await vagues.play();
+        const engine = await getAudioEngine();
+
+        audioContext = engine.audioContext;
+
+        // Chargement des fichiers audio
+        if (!wavesBuffer || !seagullsBuffer) {
+            [wavesBuffer, seagullsBuffer] = await Promise.all([
+                loadSound("/audio/vagues.mp3"),
+                loadSound("/audio/mouettes.mp3")
+            ]);
+        }
+
+        if (!active) return;
+
+        // Volume des vagues
+        wavesGain = audioContext.createGain();
+        wavesGain.gain.value = WAVES_VOLUME;
+        wavesGain.connect(engine.master);
+
+        // Volume des mouettes
+        seagullsGain = audioContext.createGain();
+        seagullsGain.gain.value = SEAGULLS_VOLUME;
+        seagullsGain.connect(engine.master);
+
+        // Lecture continue des vagues
+        wavesSource = audioContext.createBufferSource();
+        wavesSource.buffer = wavesBuffer;
+        wavesSource.loop = true;
+
+        wavesSource.connect(wavesGain);
+        wavesSource.start();
+
         scheduleMouettes();
+
+        console.log("Ambiance activée");
+
     } catch (error) {
         stopAmbience();
         console.error("Erreur ambiance :", error);
@@ -29,38 +83,50 @@ function scheduleMouettes() {
 
     const delay = 8000 + Math.random() * 12000;
 
-    timer = setTimeout(async () => {
+    timer = setTimeout(() => {
         if (!active) return;
 
-        mouettes.currentTime = 0;
+        seagullsSource = audioContext.createBufferSource();
+        seagullsSource.buffer = seagullsBuffer;
 
-        try {
-            await mouettes.play();
-        } catch (error) {
-            console.error(error);
+        seagullsSource.connect(seagullsGain);
+
+        seagullsSource.onended = () => {
+            seagullsSource?.disconnect();
+            seagullsSource = null;
+
             scheduleMouettes();
-        }
+        };
+
+        seagullsSource.start();
+
     }, delay);
 }
-
-mouettes.addEventListener("ended", scheduleMouettes);
 
 export function stopAmbience() {
     active = false;
 
     clearTimeout(timer);
+    timer = null;
 
-    vagues.pause();
-    vagues.currentTime = 0;
+    if (wavesSource) {
+        wavesSource.stop();
+        wavesSource.disconnect();
+        wavesSource = null;
+    }
 
-    mouettes.pause();
-    mouettes.currentTime = 0;
-}
+    if (seagullsSource) {
+        seagullsSource.onended = null;
+        seagullsSource.stop();
+        seagullsSource.disconnect();
+        seagullsSource = null;
+    }
 
-export function setWavesVolume(value) {
-    vagues.volume = Math.max(0, Math.min(1, value));
-}
+    wavesGain?.disconnect();
+    seagullsGain?.disconnect();
 
-export function setSeagullsVolume(value) {
-    mouettes.volume = Math.max(0, Math.min(1, value));
+    wavesGain = null;
+    seagullsGain = null;
+
+    console.log("Ambiance désactivée");
 }

@@ -11,7 +11,7 @@ export function createDistortion(audioContext) {
     wet.gain.value = 0;
 
     distortion.oversample = "4x";
-    distortion.curve = makeCurve(30);
+    distortion.curve = makeCurve(15);
 
     // Voix originale
     input.connect(dry);

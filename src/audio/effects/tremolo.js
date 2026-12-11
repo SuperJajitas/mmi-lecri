@@ -28,11 +28,11 @@ export function createTremolo(audioContext) {
             const intensity = Math.max(0, Math.min(1, value));
 
             // Profondeur du tremblement
-            tremolo.gain.value = 1 - intensity * 0.5;
-            depth.gain.value = intensity * 0.5;
+            tremolo.gain.value = 1 - intensity * 0.55;
+            depth.gain.value = intensity * 0.55;
 
             // Vitesse du tremblement
-            oscillator.frequency.value = 2 + intensity * 28;
+            oscillator.frequency.value = 3 + intensity * 7;
         },
 
         stop() {

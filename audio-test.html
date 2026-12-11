@@ -11,6 +11,13 @@
     <button id="start">Activer le microphone</button>
     <button id="stop">Désactiver le microphone</button>
 
+    <h2>Intensité vocale</h2>
+
+    <progress id="voiceLevel" max="1" value="0"></progress>
+    <span id="voiceValue">0%</span>
+
+    <hr>
+
     <h2>Effets vocaux</h2>
 
     <p>Intensité de l'écho</p>
@@ -35,14 +42,6 @@
 
     <button id="startAmbience">Activer l'ambiance</button>
     <button id="stopAmbience">Arrêter l'ambiance</button>
-
-    <p>Volume des vagues</p>
-    <input type="range" id="waves"
-        min="0" max="1" step="0.01" value="0.08">
-
-    <p>Volume des mouettes</p>
-    <input type="range" id="seagulls"
-        min="0" max="1" step="0.01" value="0.4">
 
     <script type="module" src="/src/audio-test.js"></script>
 
